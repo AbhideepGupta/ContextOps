@@ -109,6 +109,40 @@ public class DocumentService {
                 .map(this::mapToResponse)
                 .toList();
     }
+    public void deleteDocument(Long projectId, Long documentId) {
+
+        // 1. Check whether the project exists
+        if (!projectRepository.existsById(projectId)) {
+            throw new ResourceNotFoundException(
+                    "Project not found with id: " + projectId
+            );
+        }
+
+        // 2. Find the document
+        Document document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Document not found with id: " + documentId
+                ));
+
+        // 3. Verify that the document belongs to this project
+        if (!document.getProject().getId().equals(projectId)) {
+            throw new ResourceNotFoundException(
+                    "Document does not belong to this project"
+            );
+        }
+
+        // 4. Delete the physical file
+        try {
+            fileStorageService.deleteFile(document.getStoragePath());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(
+                    "Failed to delete document file", ex
+            );
+        }
+
+        // 5. Delete the database record
+        documentRepository.delete(document);
+    }
 
     private DocumentResponse mapToResponse(Document document) {
 

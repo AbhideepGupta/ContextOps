@@ -69,4 +69,14 @@ public class DocumentController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(resource);
     }
+
+    @DeleteMapping("/{documentId}")
+    public ResponseEntity<Void> deleteDocument(
+            @PathVariable Long projectId,
+            @PathVariable Long documentId
+    ) {
+        documentService.deleteDocument(projectId, documentId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

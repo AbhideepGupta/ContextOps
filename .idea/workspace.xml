@@ -6,7 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="a07c7cea-d43d-48dd-87d4-0cb0e4675e69" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/contextops/backend/controller/DocumentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/contextops/backend/controller/DocumentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/contextops/backend/service/DocumentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/contextops/backend/service/DocumentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploads/ceb23b14-a912-4435-b8e9-d7d8ff7f8eb7.pdf" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -74,7 +76,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;reference.settings.project.maven.runner&quot;
   }
 }</component>
-  <component name="RunManager" selected="Application.ContextopsBackendApplication">
+  <component name="RunManager" selected="JUnit.DocumentServiceTest">
     <configuration name="ContextopsBackendApplication" type="Application" factoryName="Application">
       <envs>
         <env name="JWT_SECRET" value="CvJXd1oVHJaOHBtBkKA5m5Ay7Qn++0Pxgic0+EhAO9A=" />
@@ -95,6 +97,21 @@
       </extension>
       <option name="PACKAGE_NAME" value="com.contextops.backend" />
       <option name="MAIN_CLASS_NAME" value="com.contextops.backend.AuthServiceTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DocumentServiceTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="contextops-backend" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.contextops.backend.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.contextops.backend" />
+      <option name="MAIN_CLASS_NAME" value="com.contextops.backend.DocumentServiceTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -145,37 +162,21 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ProjectServiceTest.deleteProject_shouldDeleteExistingProject" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="contextops-backend" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.contextops.backend.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="com.contextops.backend" />
-      <option name="MAIN_CLASS_NAME" value="com.contextops.backend.ProjectServiceTest" />
-      <option name="METHOD_NAME" value="deleteProject_shouldDeleteExistingProject" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <list>
       <item itemvalue="Application.ContextopsBackendApplication" />
+      <item itemvalue="JUnit.DocumentServiceTest" />
       <item itemvalue="JUnit.AuthServiceTest" />
       <item itemvalue="JUnit.JwtAuthenticationFilterTest" />
       <item itemvalue="JUnit.JwtServiceTest" />
       <item itemvalue="JUnit.ProjectServiceTest" />
-      <item itemvalue="JUnit.ProjectServiceTest.deleteProject_shouldDeleteExistingProject" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DocumentServiceTest" />
         <item itemvalue="JUnit.AuthServiceTest" />
         <item itemvalue="JUnit.JwtAuthenticationFilterTest" />
         <item itemvalue="JUnit.JwtServiceTest" />
         <item itemvalue="JUnit.ProjectServiceTest" />
-        <item itemvalue="JUnit.ProjectServiceTest.deleteProject_shouldDeleteExistingProject" />
       </list>
     </recent_temporary>
   </component>
