@@ -30,6 +30,12 @@ public class Document {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(columnDefinition = "TEXT")
+    private String extractedText;
+
+    @Column(columnDefinition = "TEXT")
+    private String cleanedText;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
@@ -87,6 +93,22 @@ public class Document {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getExtractedText() {
+        return extractedText;
+    }
+
+    public String getCleanedText() {
+        return cleanedText;
+    }
+
+    public void setCleanedText(String cleanedText) {
+        this.cleanedText = cleanedText;
+    }
+
+    public void setExtractedText(String extractedText) {
+        this.extractedText = extractedText;
     }
 
     public LocalDateTime getCreatedAt() {
