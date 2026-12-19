@@ -3,13 +3,15 @@ package com.contextops.backend.service;
 
 import com.contextops.backend.dto.DocumentResponse;
 import com.contextops.backend.entity.Document;
+import com.contextops.backend.entity.DocumentChunk;
 import com.contextops.backend.entity.Project;
 import com.contextops.backend.exception.ResourceNotFoundException;
+import com.contextops.backend.repository.DocumentChunkRepository;
 import com.contextops.backend.repository.DocumentRepository;
 import com.contextops.backend.repository.ProjectRepository;
 import com.contextops.backend.storage.FileStorageService;
-import com.contextops.backend.service.PdfTextExtractionService;
-import com.contextops.backend.service.TextCleaningService;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.Locale;
 import java.nio.charset.StandardCharsets;
@@ -21,14 +23,17 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
+
 @Service
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
+    private final DocumentChunkRepository documentChunkRepository;
     private final ProjectRepository projectRepository;
     private final FileStorageService fileStorageService;
     private final PdfTextExtractionService pdfTextExtractionService;
     private final TextCleaningService textCleaningService;
+    private final TextChunkingService textChunkingService;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -38,18 +43,22 @@ public class DocumentService {
     public DocumentService(
             DocumentRepository documentRepository,
             ProjectRepository projectRepository,
+            DocumentChunkRepository documentChunkRepository,
             FileStorageService fileStorageService,
             PdfTextExtractionService pdfTextExtractionService,
-            TextCleaningService textCleaningService
+            TextCleaningService textCleaningService,
+            TextChunkingService textChunkingService
     ) {
         this.documentRepository = documentRepository;
         this.projectRepository = projectRepository;
+        this.documentChunkRepository = documentChunkRepository;
         this.fileStorageService = fileStorageService;
         this.pdfTextExtractionService = pdfTextExtractionService;
         this.textCleaningService = textCleaningService;
+        this.textChunkingService = textChunkingService;
     }
 
-
+    @Transactional
     public DocumentResponse uploadDocument(
             Long projectId,
             MultipartFile file
@@ -112,6 +121,7 @@ public class DocumentService {
             }
 
             Document savedDocument = documentRepository.save(document);
+            saveDocumentChunks(savedDocument);
 
             return mapToResponse(savedDocument);
 
@@ -153,6 +163,7 @@ public class DocumentService {
                 .map(this::mapToResponse)
                 .toList();
     }
+    @Transactional
     public void deleteDocument(Long projectId, Long documentId) {
 
 
@@ -162,20 +173,16 @@ public class DocumentService {
             );
         }
 
-
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Document not found with id: " + documentId
                 ));
-
 
         if (!document.getProject().getId().equals(projectId)) {
             throw new ResourceNotFoundException(
                     "Document does not belong to this project"
             );
         }
-
-
         try {
             fileStorageService.deleteFile(document.getStoragePath());
         } catch (IOException ex) {
@@ -184,7 +191,7 @@ public class DocumentService {
             );
         }
 
-
+        documentChunkRepository.deleteByDocumentId(documentId);
         documentRepository.delete(document);
     }
 
@@ -287,6 +294,27 @@ public class DocumentService {
                     "Could not read uploaded file", ex
             );
         }
+    }
+    private void saveDocumentChunks(Document document) {
+
+        List<String> chunks = textChunkingService.chunkText(
+                document.getCleanedText()
+        );
+
+        List<DocumentChunk> documentChunks = new ArrayList<>();
+
+        for (int i = 0; i < chunks.size(); i++) {
+
+            DocumentChunk chunk = new DocumentChunk();
+
+            chunk.setDocument(document);
+            chunk.setChunkIndex(i);
+            chunk.setContent(chunks.get(i));
+
+            documentChunks.add(chunk);
+        }
+
+        documentChunkRepository.saveAll(documentChunks);
     }
 
     private DocumentResponse mapToResponse(Document document) {

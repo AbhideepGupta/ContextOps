@@ -6,3 +6,11 @@ backend/.idea/
 
 frontend/node_modules/
 frontend/dist/.idea/
+
+# Uploaded documents
+/uploads/
+
+# Environment variables
+.env
+.env.*
+!.env.example
