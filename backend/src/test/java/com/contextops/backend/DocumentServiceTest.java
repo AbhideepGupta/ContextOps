@@ -8,10 +8,7 @@ import com.contextops.backend.exception.ResourceNotFoundException;
 import com.contextops.backend.repository.DocumentChunkRepository;
 import com.contextops.backend.repository.DocumentRepository;
 import com.contextops.backend.repository.ProjectRepository;
-import com.contextops.backend.service.DocumentService;
-import com.contextops.backend.service.PdfTextExtractionService;
-import com.contextops.backend.service.TextChunkingService;
-import com.contextops.backend.service.TextCleaningService;
+import com.contextops.backend.service.*;
 import com.contextops.backend.storage.FileStorageService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +26,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,6 +57,9 @@ class DocumentServiceTest {
 
     @Mock
     private TextChunkingService textChunkingService;
+
+    @Mock
+    private EmbeddingService embeddingService;
 
     @InjectMocks
     private DocumentService documentService;
@@ -239,6 +241,14 @@ class DocumentServiceTest {
                             "Third chunk"
                     ));
 
+            // Mock embedding generation (768 dimensions)
+
+            List<Double> mockEmbedding =
+                    new ArrayList<>(Collections.nCopies(768, 0.1));
+
+            when(embeddingService.generateEmbedding(anyString()))
+                    .thenReturn(mockEmbedding);
+
             // Act
 
             documentService.uploadDocument(5L, file);
@@ -255,20 +265,9 @@ class DocumentServiceTest {
 
             assertEquals(3, savedChunks.size());
 
-            assertEquals(
-                    0,
-                    savedChunks.get(0).getChunkIndex()
-            );
-
-            assertEquals(
-                    1,
-                    savedChunks.get(1).getChunkIndex()
-            );
-
-            assertEquals(
-                    2,
-                    savedChunks.get(2).getChunkIndex()
-            );
+            assertEquals(0, savedChunks.get(0).getChunkIndex());
+            assertEquals(1, savedChunks.get(1).getChunkIndex());
+            assertEquals(2, savedChunks.get(2).getChunkIndex());
 
             assertEquals(
                     "First chunk",
@@ -280,13 +279,39 @@ class DocumentServiceTest {
                     savedChunks.get(0).getDocument().getId()
             );
 
+            // Verify chunking
+
             verify(textChunkingService)
                     .chunkText("This is ContextOps document content.");
+
+            // Verify embedding generation for all three chunks
+
+            verify(embeddingService, times(3))
+                    .generateEmbedding(anyString());
+
+            // Verify embeddings were assigned
+
+            assertEquals(
+                    768,
+                    savedChunks.get(0).getEmbedding().length
+            );
+
+            assertEquals(
+                    768,
+                    savedChunks.get(1).getEmbedding().length
+            );
+
+            assertEquals(
+                    768,
+                    savedChunks.get(2).getEmbedding().length
+            );
 
         } finally {
 
             // Clean up temporary file
+
             Files.deleteIfExists(tempFile);
         }
     }
+
 }

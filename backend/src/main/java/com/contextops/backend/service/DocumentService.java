@@ -10,6 +10,7 @@ import com.contextops.backend.repository.DocumentChunkRepository;
 import com.contextops.backend.repository.DocumentRepository;
 import com.contextops.backend.repository.ProjectRepository;
 import com.contextops.backend.storage.FileStorageService;
+import com.contextops.backend.service.EmbeddingService;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Set;
@@ -34,6 +35,7 @@ public class DocumentService {
     private final PdfTextExtractionService pdfTextExtractionService;
     private final TextCleaningService textCleaningService;
     private final TextChunkingService textChunkingService;
+    private final EmbeddingService embeddingService;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -47,7 +49,8 @@ public class DocumentService {
             FileStorageService fileStorageService,
             PdfTextExtractionService pdfTextExtractionService,
             TextCleaningService textCleaningService,
-            TextChunkingService textChunkingService
+            TextChunkingService textChunkingService,
+            EmbeddingService embeddingService
     ) {
         this.documentRepository = documentRepository;
         this.projectRepository = projectRepository;
@@ -56,6 +59,7 @@ public class DocumentService {
         this.pdfTextExtractionService = pdfTextExtractionService;
         this.textCleaningService = textCleaningService;
         this.textChunkingService = textChunkingService;
+        this.embeddingService = embeddingService;
     }
 
     @Transactional
@@ -305,13 +309,29 @@ public class DocumentService {
 
         for (int i = 0; i < chunks.size(); i++) {
 
-            DocumentChunk chunk = new DocumentChunk();
+            String chunkContent = chunks.get(i);
 
-            chunk.setDocument(document);
-            chunk.setChunkIndex(i);
-            chunk.setContent(chunks.get(i));
+            // Generate embedding for this chunk
+            List<Double> embeddingValues =
+                    embeddingService.generateEmbedding(
+                            "search_document: " + chunkContent
+                    );
 
-            documentChunks.add(chunk);
+            // Convert List<Double> to float[]
+            float[] embedding = new float[embeddingValues.size()];
+
+            for (int j = 0; j < embeddingValues.size(); j++) {
+                embedding[j] = embeddingValues.get(j).floatValue();
+            }
+
+            DocumentChunk documentChunk = new DocumentChunk();
+
+            documentChunk.setDocument(document);
+            documentChunk.setChunkIndex(i);
+            documentChunk.setContent(chunkContent);
+            documentChunk.setEmbedding(embedding);
+
+            documentChunks.add(documentChunk);
         }
 
         documentChunkRepository.saveAll(documentChunks);
