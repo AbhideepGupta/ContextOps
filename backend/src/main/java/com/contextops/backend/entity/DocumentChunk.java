@@ -49,6 +49,10 @@ public class DocumentChunk {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Document getDocument() {
         return document;
     }
