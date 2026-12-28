@@ -16,15 +16,22 @@ public interface DocumentChunkRepository
     void deleteByDocumentId(Long documentId);
 
     @Query(value = """
-        SELECT dc.*
-        FROM document_chunks dc
-        JOIN documents d ON dc.document_id = d.id
-        WHERE d.project_id = :projectId
-          AND dc.embedding IS NOT NULL
-        ORDER BY dc.embedding <=> CAST(:queryEmbedding AS vector)
-        LIMIT :limit
-        """, nativeQuery = true)
-    List<DocumentChunk> findSimilarChunks(
+    SELECT
+        dc.id AS "chunkId",
+        dc.document_id AS "documentId",
+        d.filename AS "filename",
+        dc.chunk_index AS "chunkIndex",
+        dc.content AS "content",
+        (1 - (dc.embedding <=> CAST(:queryEmbedding AS vector)))
+            AS "similarityScore"
+    FROM document_chunks dc
+    JOIN documents d ON dc.document_id = d.id
+    WHERE d.project_id = :projectId
+      AND dc.embedding IS NOT NULL
+    ORDER BY dc.embedding <=> CAST(:queryEmbedding AS vector)
+    LIMIT :limit
+    """, nativeQuery = true)
+    List<DocumentChunkSearchProjection> findSimilarChunks(
             @Param("projectId") Long projectId,
             @Param("queryEmbedding") String queryEmbedding,
             @Param("limit") int limit

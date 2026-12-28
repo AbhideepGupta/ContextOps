@@ -3,6 +3,7 @@ package com.contextops.backend;
 
 import com.contextops.backend.entity.DocumentChunk;
 import com.contextops.backend.repository.DocumentChunkRepository;
+import com.contextops.backend.repository.DocumentChunkSearchProjection;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +39,7 @@ class DocumentChunkRepositoryTest {
                 Arrays.toString(existingChunk.getEmbedding());
 
         // Act: search within project 5
-        List<DocumentChunk> results =
+        List<DocumentChunkSearchProjection> results =
                 documentChunkRepository.findSimilarChunks(
                         5L,
                         queryEmbedding,
@@ -50,10 +51,30 @@ class DocumentChunkRepositoryTest {
 
         assertTrue(
                 results.stream().anyMatch(
-                        chunk -> chunk.getId().equals(2L)
+                        chunk -> chunk.getChunkId().equals(2L)
                 )
         );
 
-        assertNotNull(results.get(0).getEmbedding());
+        // Verify similarity score
+        assertNotNull(results.get(0).getSimilarityScore());
+
+        assertTrue(
+                results.get(0).getSimilarityScore() >= 0.0
+                        && results.get(0).getSimilarityScore() <= 1.0
+        );
+
+        // The query vector is the same as chunk 2's embedding,
+        // so its cosine similarity should be approximately 1.
+        DocumentChunkSearchProjection matchingChunk =
+                results.stream()
+                        .filter(chunk -> chunk.getChunkId().equals(2L))
+                        .findFirst()
+                        .orElseThrow();
+
+        assertEquals(
+                1.0,
+                matchingChunk.getSimilarityScore(),
+                0.001
+        );
     }
 }

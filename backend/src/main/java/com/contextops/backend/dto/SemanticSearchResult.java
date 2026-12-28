@@ -5,5 +5,6 @@ public record SemanticSearchResult(
         Long documentId,
         String filename,
         Integer chunkIndex,
-        String content
+        String content,
+        Double similarityScore
 ) {}

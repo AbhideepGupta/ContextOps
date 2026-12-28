@@ -2,9 +2,8 @@
 package com.contextops.backend;
 
 import com.contextops.backend.dto.SemanticSearchResult;
-import com.contextops.backend.entity.Document;
-import com.contextops.backend.entity.DocumentChunk;
 import com.contextops.backend.repository.DocumentChunkRepository;
+import com.contextops.backend.repository.DocumentChunkSearchProjection;
 import com.contextops.backend.service.EmbeddingService;
 import com.contextops.backend.service.SemanticSearchService;
 
@@ -50,19 +49,21 @@ class SemanticSearchServiceTest {
         Long projectId = 5L;
         String question = "Why is JWT authentication failing?";
 
-        Document document = new Document();
-        document.setId(9L);
-        document.setFilename("authentication-guide.pdf");
+        // Mock the projection returned by the repository
+        DocumentChunkSearchProjection chunk =
+                mock(DocumentChunkSearchProjection.class);
 
-        DocumentChunk chunk = new DocumentChunk();
-        chunk.setId(10L);
-        chunk.setDocument(document);
-        chunk.setChunkIndex(0);
-        chunk.setContent(
+        when(chunk.getChunkId()).thenReturn(10L);
+        when(chunk.getDocumentId()).thenReturn(9L);
+        when(chunk.getFilename()).thenReturn("authentication-guide.pdf");
+        when(chunk.getChunkIndex()).thenReturn(0);
+        when(chunk.getContent()).thenReturn(
                 "JWT authentication failures can occur due to invalid tokens."
         );
+        when(chunk.getSimilarityScore()).thenReturn(0.89);
 
-        List<DocumentChunk> expectedChunks = List.of(chunk);
+        List<DocumentChunkSearchProjection> expectedChunks =
+                List.of(chunk);
 
         when(embeddingService.generateEmbedding(
                 "search_query: " + question
@@ -81,6 +82,7 @@ class SemanticSearchServiceTest {
                         5
                 );
 
+        // Verify returned result
         assertEquals(1, result.size());
 
         assertEquals(10L, result.get(0).chunkId());
@@ -92,6 +94,9 @@ class SemanticSearchServiceTest {
                 "JWT authentication failures can occur due to invalid tokens.",
                 result.get(0).content()
         );
+
+        // Verify similarity score
+        assertEquals(0.89, result.get(0).similarityScore());
 
         verify(embeddingService).generateEmbedding(
                 "search_query: " + question

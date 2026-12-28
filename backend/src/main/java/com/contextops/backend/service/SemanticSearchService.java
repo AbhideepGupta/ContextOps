@@ -1,9 +1,8 @@
-
 package com.contextops.backend.service;
 
 import com.contextops.backend.dto.SemanticSearchResult;
-import com.contextops.backend.entity.DocumentChunk;
 import com.contextops.backend.repository.DocumentChunkRepository;
+import com.contextops.backend.repository.DocumentChunkSearchProjection;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +14,7 @@ public class SemanticSearchService {
 
     private final EmbeddingService embeddingService;
     private final DocumentChunkRepository documentChunkRepository;
+    private static final double SIMILARITY_THRESHOLD = 0.70;
 
     public SemanticSearchService(
             EmbeddingService embeddingService,
@@ -49,22 +49,27 @@ public class SemanticSearchService {
 
         String queryEmbedding = embeddingValues.toString();
 
-        // Retrieve the most similar document chunks
-        List<DocumentChunk> chunks =
+        // Retrieve matching chunks with similarity scores
+        List<DocumentChunkSearchProjection> chunks =
                 documentChunkRepository.findSimilarChunks(
                         projectId,
                         queryEmbedding,
                         limit
                 );
 
-        // Convert entities into response DTOs
+        // Convert projections into response DTOs
         return chunks.stream()
+                .filter(chunk ->
+                        chunk.getSimilarityScore() != null
+                                && chunk.getSimilarityScore() >= SIMILARITY_THRESHOLD
+                )
                 .map(chunk -> new SemanticSearchResult(
-                        chunk.getId(),
-                        chunk.getDocument().getId(),
-                        chunk.getDocument().getFilename(),
+                        chunk.getChunkId(),
+                        chunk.getDocumentId(),
+                        chunk.getFilename(),
                         chunk.getChunkIndex(),
-                        chunk.getContent()
+                        chunk.getContent(),
+                        chunk.getSimilarityScore()
                 ))
                 .toList();
     }
